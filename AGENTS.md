@@ -29,16 +29,6 @@
 - `/trakt-api` → `https://api.trakt.tv` (rewrite strips prefix).
 - SSE responses disable Nagle's algorithm for low-latency streaming.
 
-## Testing
-
-- Playwright E2E only (`tests/`). No unit tests.
-- **IMPORTANT: Stop `npm run dev` before running tests.** Playwright's `reuseExistingServer` is enabled locally, so if a real server is already on port 3001 it will be used instead of the test server, causing incorrect failures.
-- `playwright.config.ts` auto-starts **two** webServers: the test Express backend (port 3001) and Vite dev server in `test` mode (port 5173).
-- TMDB API calls are mocked via `page.route()` using JSON fixtures in `tests/fixtures/tmdb/`.
-- Every mutation test should call `clearLibrary(request)` in `beforeEach`.
-- Use `seedMovie(request)` / `seedSeries(request)` from `tests/helpers/seed.ts` to populate data.
-- Use `setupTMDBMocks(page)` from `tests/helpers/mock-tmdb.ts` before `page.goto()` in any test that triggers TMDB fetches.
-
 ## Copilot SDK
 
 - The Express server initializes a `CopilotClient` on boot and calls `client.start()`.
