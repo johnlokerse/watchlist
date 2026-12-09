@@ -163,6 +163,7 @@ export default function SeriesDetailPage() {
       >
         <LibraryActions
           item={libraryItem}
+          contentType="series"
           addOrder={['watching', 'watched', 'plan_to_watch']}
           onAdd={handleAddToLibrary}
           onStatusChange={async (status) => {

@@ -103,7 +103,8 @@ export default function MovieDetailPage() {
       >
         <LibraryActions
           item={libraryItem}
-          addOrder={['watched', 'watching', 'plan_to_watch']}
+          contentType="movie"
+          addOrder={['watched', 'plan_to_watch']}
           onAdd={handleAddToLibrary}
           onStatusChange={async (status) => {
             if (libraryItem?.id) await updateWatchedItem(libraryItem.id, { status });

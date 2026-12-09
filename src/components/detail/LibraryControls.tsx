@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import type { WatchedItem, WatchedStatus } from '../../db/models';
-import { STATUS_OPTIONS } from '../../utils/constants';
+import type { ContentType, WatchedItem, WatchedStatus } from '../../db/models';
+import { MOVIE_STATUS_OPTIONS, SERIES_STATUS_OPTIONS } from '../../utils/constants';
 import Menu from '../ui/Menu';
 import Select from '../ui/Select';
 import RatingStars from '../ui/RatingStars';
@@ -10,15 +10,22 @@ import { useSavedFlash } from '../../hooks/useSavedFlash';
 
 interface ActionsProps {
   item: WatchedItem | undefined;
+  contentType: ContentType;
   addOrder: WatchedStatus[];
   onAdd: (status: WatchedStatus) => void;
   onStatusChange: (status: WatchedStatus) => Promise<void> | void;
   onRemove: () => void;
 }
 
+/** Status options per content type: "Watching" only makes sense for series. */
+function statusOptionsFor(contentType: ContentType) {
+  return contentType === 'movie' ? MOVIE_STATUS_OPTIONS : SERIES_STATUS_OPTIONS;
+}
+
 /** Primary actions under the hero: add menu, or status picker + more menu. */
-export function LibraryActions({ item, addOrder, onAdd, onStatusChange, onRemove }: ActionsProps) {
+export function LibraryActions({ item, contentType, addOrder, onAdd, onStatusChange, onRemove }: ActionsProps) {
   const [saved, flash] = useSavedFlash();
+  const statusOptions = statusOptionsFor(contentType);
 
   if (!item) {
     return (
@@ -26,7 +33,7 @@ export function LibraryActions({ item, addOrder, onAdd, onStatusChange, onRemove
         label="Add to Library"
         items={addOrder.map((status) => ({
           id: status,
-          label: STATUS_OPTIONS.find((o) => o.value === status)!.label,
+          label: statusOptions.find((o) => o.value === status)!.label,
           onSelect: () => onAdd(status),
         }))}
         trigger={(props) => (
@@ -47,7 +54,7 @@ export function LibraryActions({ item, addOrder, onAdd, onStatusChange, onRemove
         ariaLabel="Library status"
         tone="tinted"
         className="[&_select]:min-h-11 [&_select]:rounded-xl [&_select]:text-[0.9375rem]"
-        options={STATUS_OPTIONS}
+        options={statusOptions}
         value={item.status}
         onChange={async (value) => {
           await onStatusChange(value as WatchedStatus);
