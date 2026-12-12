@@ -5,6 +5,7 @@ import { useWatchedEpisodes, toggleEpisodeWatched, markSeasonWatched } from '../
 import { formatDate, toLocalISODate } from '../../utils/date';
 import { useSettings } from '../../hooks/useSettings';
 import { useToast } from '../../hooks/useToast';
+import { useConfetti } from '../../hooks/useConfetti';
 import { appleSpring } from '../../design/motion';
 import SegmentedControl from '../ui/SegmentedControl';
 import RecapModal from './RecapModal';
@@ -56,6 +57,7 @@ function EpisodeCheck({ checked }: { checked: boolean }) {
 export default function EpisodesTab({ tmdbId, totalSeasons, initialSeason = 1, seriesTitle, imdbId, onEpisodeWatched }: Props) {
   const { settings } = useSettings();
   const toast = useToast();
+  const confetti = useConfetti();
   const recapTriggerRef = useRef<HTMLButtonElement | null>(null);
   // Follow initialSeason when it changes, without a sync effect.
   const [seasonState, setSeasonState] = useState({ base: initialSeason, season: initialSeason });
@@ -100,11 +102,17 @@ export default function EpisodesTab({ tmdbId, totalSeasons, initialSeason = 1, s
   const handleToggleEpisode = async (episode: number) => {
     const key = `${season}-${episode}`;
     const wasWatched = isWatched(episode);
+    // Marking this episode completes the season when every other watchable episode is already watched.
+    const completesSeason =
+      !wasWatched &&
+      watchableEpisodes.length > 0 &&
+      watchableEpisodes.every((e) => e.episode_number === episode || watchedSet.has(e.episode_number));
     setOverride(key, !wasWatched);
     if (!wasWatched) onEpisodeWatched?.(season, episode + 1);
     else onEpisodeWatched?.(season, episode);
     try {
       await toggleEpisodeWatched(tmdbId, season, episode);
+      if (completesSeason) confetti.celebrate();
       // Give the refetch a moment before dropping the optimistic value.
       window.setTimeout(() => setOverride(key, null), 1500);
     } catch {
@@ -126,6 +134,7 @@ export default function EpisodesTab({ tmdbId, totalSeasons, initialSeason = 1, s
       }
     } else {
       markSeasonWatched(tmdbId, season, watchableEpisodes.map((e) => e.episode_number));
+      confetti.celebrate();
       if (onEpisodeWatched && watchableEpisodes.length > 0) {
         const lastEp = watchableEpisodes[watchableEpisodes.length - 1];
         onEpisodeWatched(season, lastEp.episode_number + 1);

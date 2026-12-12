@@ -836,6 +836,13 @@ export default function SettingsPage() {
             onChange={() => updateSettings({ episodeRecapEnabled: !settings.episodeRecapEnabled })}
           />
         </Row>
+        <Row title="Celebrations" description="Confetti falls from the top when you finish a series season" titleId={`${switchId}-celebrations`}>
+          <Toggle
+            labelledBy={`${switchId}-celebrations`}
+            checked={settings.celebrationsEnabled}
+            onChange={() => updateSettings({ celebrationsEnabled: !settings.celebrationsEnabled })}
+          />
+        </Row>
       </Group>
 
       {/* ── Library Data ── */}

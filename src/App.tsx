@@ -9,6 +9,7 @@ import MovieDetailPage from './pages/MovieDetailPage';
 import SeriesDetailPage from './pages/SeriesDetailPage';
 import { TodayProvider } from './hooks/useToday';
 import ToastProvider from './components/ui/ToastProvider';
+import ConfettiProvider from './components/ui/ConfettiProvider';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -30,6 +31,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <TodayProvider>
         <ToastProvider>
+        <ConfettiProvider>
         <BrowserRouter>
           <Routes>
             <Route element={<AppShell />}>
@@ -46,6 +48,7 @@ export default function App() {
             </Route>
           </Routes>
         </BrowserRouter>
+        </ConfettiProvider>
         </ToastProvider>
       </TodayProvider>
     </QueryClientProvider>
