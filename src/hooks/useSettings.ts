@@ -13,6 +13,7 @@ export interface AppSettings {
   country: string;
   showSpoilers: boolean;
   episodeRecapEnabled: boolean;
+  celebrationsEnabled: boolean;
   theme: string;
   dynamicTheme: boolean;
   themeLight: string;
@@ -38,6 +39,7 @@ const DEFAULTS: AppSettings = {
   country: DEFAULT_COUNTRY,
   showSpoilers: false,
   episodeRecapEnabled: true,
+  celebrationsEnabled: true,
   theme: 'default',
   dynamicTheme: false,
   themeLight: DEFAULT_LIGHT_THEME,
@@ -105,6 +107,7 @@ function mergeDefaults(partial: Partial<AppSettings>): AppSettings {
     country: partial.country ?? DEFAULTS.country,
     showSpoilers: partial.showSpoilers ?? DEFAULTS.showSpoilers,
     episodeRecapEnabled: partial.episodeRecapEnabled ?? DEFAULTS.episodeRecapEnabled,
+    celebrationsEnabled: partial.celebrationsEnabled ?? DEFAULTS.celebrationsEnabled,
     theme: partial.theme ?? DEFAULTS.theme,
     dynamicTheme: partial.dynamicTheme ?? DEFAULTS.dynamicTheme,
     themeLight: partial.themeLight ?? DEFAULTS.themeLight,
