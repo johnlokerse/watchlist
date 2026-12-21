@@ -42,12 +42,11 @@ export default function CopilotChat() {
   const { sessionId, messages, isStreaming, error, createSession, sendMessage, retryLast, destroySession, setMessages, setSessionId } = useChat();
   const { sessions, isLoadingSessions, loadSessions, resumeSession } = useChatHistory();
 
-  const initSession = useCallback((modelOverride?: string) => {
+  const initSession = useCallback(() => {
     if (sessionId || isCreatingSession) return;
     setIsCreatingSession(true);
     setSessionError(null);
-    // Library context is now read from SQLite on the server side
-    createSession([], modelOverride)
+    createSession()
       .catch((err) => {
         console.error('Failed to create chat session:', err);
         setSessionError(String(err));
@@ -89,7 +88,7 @@ export default function CopilotChat() {
     await destroySession();
     setIsCreatingSession(true);
     setSessionError(null);
-    createSession([], id)
+    createSession(id)
       .catch((err) => {
         console.error('Failed to create chat session after model switch:', err);
         setSessionError(String(err));
@@ -101,7 +100,7 @@ export default function CopilotChat() {
     await destroySession();
     setIsCreatingSession(true);
     setSessionError(null);
-    createSession([], settings.openrouterModel)
+    createSession(settings.openrouterModel)
       .catch((err) => {
         console.error('Failed to create new chat session:', err);
         setSessionError(String(err));

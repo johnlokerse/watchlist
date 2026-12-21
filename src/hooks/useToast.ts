@@ -12,12 +12,10 @@ export interface ToastOptions {
 
 export interface ToastApi {
   show: (options: ToastOptions) => void;
-  dismiss: () => void;
 }
 
 export const ToastContext = createContext<ToastApi>({
   show: () => {},
-  dismiss: () => {},
 });
 
 export function useToast(): ToastApi {

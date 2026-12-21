@@ -23,7 +23,6 @@ export interface TMDBMovieDetail extends Omit<TMDBMovie, 'genre_ids'> {
   'watch/providers'?: TMDBWatchProvidersResponse;
   videos?: TMDBVideosResponse;
   release_dates?: TMDBReleaseDatesResponse;
-  images?: TMDBImagesResponse;
 }
 
 // TMDB Series (list item)
@@ -177,17 +176,4 @@ export interface TMDBCountryReleaseDates {
 
 export interface TMDBReleaseDatesResponse {
   results: TMDBCountryReleaseDates[];
-}
-
-export interface TMDBImage {
-  file_path: string;
-  width: number;
-  height: number;
-  vote_average: number;
-  vote_count: number;
-}
-
-export interface TMDBImagesResponse {
-  backdrops: TMDBImage[];
-  posters: TMDBImage[];
 }

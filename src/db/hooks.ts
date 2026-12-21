@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useLibrary } from './LibraryContext';
 import { toLocalISODate } from '../utils/date';
-import type { WatchedItem, SeriesProgress, WatchedEpisode, WatchLogEntry, InsightsData, ContentType, WatchedStatus, SeasonCheckInput, SeasonCheckResult } from './models';
+import type { WatchedItem, SeriesProgress, WatchedEpisode, WatchLogEntry, InsightsData, ContentType, SeasonCheckInput, SeasonCheckResult } from './models';
 
 const API = '/api';
 
@@ -25,7 +25,7 @@ function useRegisterInvalidate() {
   useEffect(() => { _invalidate = invalidate; }, [invalidate]);
 }
 
-export function useWatchedItems(contentType?: ContentType, status?: WatchedStatus) {
+export function useWatchedItems(contentType?: ContentType) {
   useRegisterInvalidate();
   const { version } = useLibrary();
   const [items, setItems] = useState<WatchedItem[] | undefined>(undefined);
@@ -33,9 +33,8 @@ export function useWatchedItems(contentType?: ContentType, status?: WatchedStatu
   useEffect(() => {
     const params = new URLSearchParams();
     if (contentType) params.set('contentType', contentType);
-    if (status) params.set('status', status);
     apiFetch<WatchedItem[]>(`/library?${params}`).then(setItems);
-  }, [contentType, status, version]);
+  }, [contentType, version]);
 
   return items;
 }

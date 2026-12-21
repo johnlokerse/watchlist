@@ -192,7 +192,7 @@ Values below are the Default theme. Every theme in `src/utils/themes.ts` supplie
 - **Text Primary** (`#f4f0e8`), **Text Secondary** (`#a9bbb9`), **Text Muted** (`#7f9090`). Muted is tuned to stay legible on `surface` and `surface-raised`; do not go dimmer.
 
 ### Accent and semantic
-- **Accent** (`#0f9f9a`) and **Accent Hover** (`#14b8ad`): selection, focus, progress, primary actions, links in tinted/plain buttons.
+- **Accent** (`#0f9f9a`) and **Accent Hover** (`#14b8ad`): selection, focus, progress, primary actions, links in tinted buttons.
 - **Success** (`#58c68a`), **Warning** (`#e7a93c`, also the star color), **Danger** (`#d65f4b`).
 - **On-ink tokens** (`on-accent`, `on-warning`, `on-success`, `on-danger`): the text color to place on each fill, chosen per theme for AA contrast. Dark themes mostly use the surface ink; some themes use white.
 
@@ -283,9 +283,9 @@ Behaviors:
 
 All primitives live in `src/components/ui`. Prefer them over hand-rolled markup.
 
-### Buttons (`Button`, `buttonClasses`)
-- **Variants:** `primary` (accent fill, `on-accent` ink), `secondary` (neutral fill), `tinted` (accent 15%), `plain` (accent text), `destructive` (danger fill, `on-danger`), `destructive-tinted`.
-- **Sizes:** `sm` 32px / 9px radius, `md` 36px / 10px, `lg` 44px / 12px. Semibold, with `press`, `hit-44`, and a 45% opacity disabled state.
+### Buttons (`buttonClasses`)
+- **Variants:** `primary` (accent fill, `on-accent` ink), `secondary` (neutral fill), `tinted` (accent 15%), `destructive` (danger fill, `on-danger`).
+- **Sizes:** `md` 36px / 10px, `lg` 44px / 12px. Semibold, with `press`, `hit-44`, and a 45% opacity disabled state.
 - Use `buttonClasses()` when a link or other element must look like a button.
 
 ### Segmented Control
@@ -300,7 +300,7 @@ All primitives live in `src/components/ui`. Prefer them over hand-rolled markup.
 - Focus trap, Escape to close, scroll lock, focus restore, `role="dialog"` with `aria-labelledby`, and `data-autofocus` for the initial target.
 
 ### Menu
-- Popover on `material-sheet` over `surface-overlay`, 14px radius, 44px items with 10px radius, `spring.snappy` entry, optional separators and a checkmark for selectable (`menuitemradio`) items.
+- Popover on `material-sheet` over `surface-overlay`, 14px radius, 44px items with 10px radius, `spring.snappy` entry.
 
 ### Toggle
 - iOS switch, 44×28px, white knob that stretches while pressed and moves on `spring.default`; `role="switch"`, `hit-44`.
@@ -310,7 +310,7 @@ All primitives live in `src/components/ui`. Prefer them over hand-rolled markup.
 - **Act now, commit later:** destructive actions apply optimistically and show an **Undo** toast. The action commits only when the toast expires (`onExpire`); Undo cancels it. Prefer undo over confirmation dialogs.
 
 ### Rating Stars
-- Five stars with half steps, stored as **1–10** (one point per half star). Drag to scrub, or use arrows, Home, and End. Filled stars use `warning`; empty tracks use `fill-strong`. Read-only display uses `role="img"` with "x out of 5".
+- Five stars with half steps, stored as **1–10** (one point per half star). Drag to scrub, or use arrows, Home, and End. Filled stars use `warning`; empty tracks use `fill-strong`.
 
 ### Stepper
 - iOS-style −/+ pair in a `fill` capsule (9px radius), 44pt hit areas, value always clamped to `min`/`max`, `aria-live` value readout, commits per tap.
@@ -319,7 +319,7 @@ All primitives live in `src/components/ui`. Prefer them over hand-rolled markup.
 - **Poster `Card`:** the 2:3 poster is the surface (12px radius, inset hairline, `shadow-card`); title and metadata sit beneath. Overlaid status, countdown, rating, and progress badges use `material-chip`, or `warning` / `accent` fills with their `on-*` ink. Press scales to 0.97.
 - **`ListRow`:** 64px minimum, 40px poster thumb, `t-caption` metadata, chevron; press and hover use `fill`.
 - **Grouped lists** (`.grouped` + `.grouped-row`): 14px radius, `surface-raised`, inset hairline outline, 48px minimum rows, separators inset 16px from the left. Used for Settings and other stacked controls. Section headers use `.t-label`.
-- **`.database-row`** (12px radius) for dense library rows; **`.app-panel`** (16px) and **`.app-panel-soft`** (14px) for standalone panels.
+- **`.database-row`** (12px radius) for dense library rows; **`.app-panel`** (16px) for standalone panels.
 
 ### Inputs (`.field`, `SearchBar`, `Select`)
 - Fill background, 10px radius, no border at rest; focus shows an inset 1.5px accent ring. 40px tall on mobile, 36px from 768px.

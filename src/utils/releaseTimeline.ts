@@ -20,7 +20,6 @@ export interface ReleaseTimelineEvent {
   date: string;
   title: string;
   kind: ReleaseTimelineEventKind;
-  source: 'tmdb';
   url?: string;
 }
 
@@ -31,7 +30,7 @@ function dateOnly(value: string | null | undefined): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
 }
 
-function dedupeAndSort(events: Omit<ReleaseTimelineEvent, 'id' | 'source'>[]): ReleaseTimelineEvent[] {
+function dedupeAndSort(events: Omit<ReleaseTimelineEvent, 'id'>[]): ReleaseTimelineEvent[] {
   const seen = new Set<string>();
   const unique = events.filter((event) => {
     const key = `${event.date}-${event.title}`;
@@ -45,7 +44,6 @@ function dedupeAndSort(events: Omit<ReleaseTimelineEvent, 'id' | 'source'>[]): R
   return unique.map((event, index) => ({
     ...event,
     id: `${event.kind}-${event.date}-${index}`,
-    source: 'tmdb',
   }));
 }
 
@@ -54,7 +52,7 @@ function toYoutubeUrl(video: TMDBVideo): string | undefined {
   return `https://www.youtube.com/watch?v=${video.key}`;
 }
 
-function buildVideoEvents(videos: TMDBVideo[] | undefined): Omit<ReleaseTimelineEvent, 'id' | 'source'>[] {
+function buildVideoEvents(videos: TMDBVideo[] | undefined): Omit<ReleaseTimelineEvent, 'id'>[] {
   const filtered = (videos ?? [])
     .filter((video) => video.site === 'YouTube' && (video.type === 'Trailer' || video.type === 'Teaser'))
     .map((video) => ({ ...video, timelineDate: dateOnly(video.published_at) }))
@@ -105,7 +103,7 @@ function releaseTypeToEvent(type: number): { title: string; kind: ReleaseTimelin
 }
 
 export function buildMovieReleaseTimeline(movie: TMDBMovieDetail, country: string): ReleaseTimelineEvent[] {
-  const events: Omit<ReleaseTimelineEvent, 'id' | 'source'>[] = [];
+  const events: Omit<ReleaseTimelineEvent, 'id'>[] = [];
 
   events.push(...buildVideoEvents(movie.videos?.results));
 
@@ -121,7 +119,7 @@ export function buildMovieReleaseTimeline(movie: TMDBMovieDetail, country: strin
         kind: mapped.kind,
       };
     })
-    .filter((entry): entry is Omit<ReleaseTimelineEvent, 'id' | 'source'> => Boolean(entry));
+    .filter((entry): entry is Omit<ReleaseTimelineEvent, 'id'> => Boolean(entry));
 
   events.push(...releaseDateEvents);
 
@@ -139,7 +137,7 @@ export function buildMovieReleaseTimeline(movie: TMDBMovieDetail, country: strin
 }
 
 export function buildSeriesReleaseTimeline(series: TMDBSeriesDetail): ReleaseTimelineEvent[] {
-  const events: Omit<ReleaseTimelineEvent, 'id' | 'source'>[] = [];
+  const events: Omit<ReleaseTimelineEvent, 'id'>[] = [];
 
   events.push(...buildVideoEvents(series.videos?.results));
 

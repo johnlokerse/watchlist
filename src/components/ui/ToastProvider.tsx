@@ -35,14 +35,12 @@ export default function ToastProvider({ children }: { children: ReactNode }) {
     timerRef.current = window.setTimeout(() => settle(true), options.duration ?? 5000);
   }, [settle]);
 
-  const dismiss = useCallback(() => settle(true), [settle]);
-
   useEffect(() => () => {
     window.clearTimeout(timerRef.current);
     toastRef.current?.onExpire?.();
   }, []);
 
-  const api = useMemo(() => ({ show, dismiss }), [show, dismiss]);
+  const api = useMemo(() => ({ show }), [show]);
 
   return (
     <ToastContext.Provider value={api}>

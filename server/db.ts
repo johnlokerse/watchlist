@@ -161,7 +161,6 @@ const stmts = {
   deleteSeasonEpisodes: db.prepare(`DELETE FROM watched_episodes WHERE tmdbId = ? AND season = ?`),
 
   // settings
-  getSetting: db.prepare(`SELECT value FROM settings WHERE key = ?`),
   getAllSettings: db.prepare(`SELECT key, value FROM settings`),
   upsertSetting: db.prepare(`INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`),
 

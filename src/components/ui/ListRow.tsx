@@ -11,13 +11,12 @@ interface Props {
   meta?: ReactNode;
   /** Trailing value (progress, rating, status). */
   trailing?: ReactNode;
-  progressLabel?: string;
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   scrollRestoreId?: string;
 }
 
 /** Full-width list row: the whole row is the link and gives press feedback. */
-export default function ListRow({ id, title, posterPath, type, meta, trailing, progressLabel, onClick, scrollRestoreId }: Props) {
+export default function ListRow({ id, title, posterPath, type, meta, trailing, onClick, scrollRestoreId }: Props) {
   const url = posterUrl(posterPath, 'w92');
   const linkTo = type === 'movie' ? `/movie/${id}` : `/series/${id}`;
 
@@ -47,11 +46,6 @@ export default function ListRow({ id, title, posterPath, type, meta, trailing, p
         <span className="t-caption block truncate">{meta ?? (type === 'movie' ? 'Movie' : 'Series')}</span>
       </div>
       {trailing}
-      {progressLabel && (
-        <span className="t-micro num flex-shrink-0 rounded-md bg-accent/15 px-2 py-1 text-accent">
-          {progressLabel}
-        </span>
-      )}
       <svg className="h-4 w-4 shrink-0 text-text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="m9 18 6-6-6-6" />
       </svg>

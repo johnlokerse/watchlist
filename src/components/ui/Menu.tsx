@@ -7,8 +7,6 @@ export interface MenuItem {
   label: string;
   onSelect: () => void;
   destructive?: boolean;
-  /** Visually separate this item from the one above. */
-  separated?: boolean;
 }
 
 interface TriggerProps {
@@ -24,11 +22,10 @@ interface Props {
   label: string;
   items: MenuItem[];
   trigger: (props: TriggerProps) => ReactNode;
-  align?: 'start' | 'end';
 }
 
 /** Popover menu that scales out of its trigger and folds back into it. */
-export default function Menu({ label, items, trigger, align = 'start' }: Props) {
+export default function Menu({ label, items, trigger }: Props) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -91,12 +88,11 @@ export default function Menu({ label, items, trigger, align = 'start' }: Props) 
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: -4 }}
             transition={{ ...spring.snappy, opacity: { duration: 0.12 } }}
-            style={{ transformOrigin: align === 'start' ? 'top left' : 'top right' }}
-            className={`material-sheet shadow-sheet absolute top-full z-50 mt-2 min-w-[13rem] rounded-[14px] !bg-surface-overlay p-1.5 ${align === 'start' ? 'left-0' : 'right-0'}`}
+            style={{ transformOrigin: 'top left' }}
+            className="material-sheet shadow-sheet absolute left-0 top-full z-50 mt-2 min-w-[13rem] rounded-[14px] !bg-surface-overlay p-1.5"
           >
             {items.map((item, index) => (
               <div key={item.id}>
-                {item.separated && <div className="mx-2 my-1 h-px bg-hairline" role="separator" />}
                 <button
                   ref={(el) => {
                     itemsRef.current[index] = el;

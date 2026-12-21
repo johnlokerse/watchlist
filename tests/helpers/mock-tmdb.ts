@@ -63,10 +63,7 @@ export async function setupTMDBMocks(page: Page): Promise<void> {
   await routeTMDB(page, 'tv/1396/season/1*', season1396S1);
 }
 
-/**
- * Returns the movie detail fixture for TMDB ID 302946 (The Accountant).
- */
-export { movieDetail302946, seriesDetail1396 };
+export { seriesDetail1396 };
 
 /**
  * Overrides the series detail route with a copy of the Breaking Bad fixture that

@@ -1,5 +1,4 @@
 import { useState, useCallback, useRef } from 'react';
-import type { WatchedItem } from '../db/models';
 
 function generateUUID(): string {
   if (typeof crypto.randomUUID === 'function') {
@@ -27,11 +26,11 @@ export function useChat() {
   const sessionIdRef = useRef<string | null>(null);
   const lastRequestRef = useRef<{ text: string; sid: string; userId: string; assistantId: string } | null>(null);
 
-  const createSession = useCallback(async (library: WatchedItem[], modelOverride?: string) => {
+  const createSession = useCallback(async (modelOverride?: string) => {
     const res = await fetch('/api/chat/session', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ library, ...(modelOverride ? { model: modelOverride } : {}) }),
+      body: JSON.stringify(modelOverride ? { model: modelOverride } : {}),
     });
     if (!res.ok) throw new Error(`Failed to create session: ${res.status}`);
     const data = await res.json() as { sessionId: string };
@@ -129,7 +128,5 @@ export function useChat() {
     sessionIdRef.current = id;
   }, []);
 
-  const clearMessages = useCallback(() => setMessages([]), []);
-
-  return { sessionId, messages, isStreaming, error, createSession, sendMessage, retryLast, destroySession, clearMessages, setMessages, setSessionId: setActiveSessionId };
+  return { sessionId, messages, isStreaming, error, createSession, sendMessage, retryLast, destroySession, setMessages, setSessionId: setActiveSessionId };
 }

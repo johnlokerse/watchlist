@@ -8,11 +8,10 @@ interface Props {
   /** Accessible name. Provide this or labelledBy. */
   label?: string;
   labelledBy?: string;
-  disabled?: boolean;
 }
 
 /** iOS-style switch: the knob stretches while pressed and travels on a spring. */
-export default function Toggle({ checked, onChange, label, labelledBy, disabled }: Props) {
+export default function Toggle({ checked, onChange, label, labelledBy }: Props) {
   const [pressed, setPressed] = useState(false);
   const knobWidth = pressed ? 30 : 24;
   const x = checked ? 44 - 2 - knobWidth - 2 : 0;
@@ -24,13 +23,12 @@ export default function Toggle({ checked, onChange, label, labelledBy, disabled 
       aria-checked={checked}
       aria-label={label}
       aria-labelledby={labelledBy}
-      disabled={disabled}
       onClick={onChange}
       onPointerDown={() => setPressed(true)}
       onPointerUp={() => setPressed(false)}
       onPointerLeave={() => setPressed(false)}
       onPointerCancel={() => setPressed(false)}
-      className={`hit-44 relative inline-flex h-7 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`hit-44 relative inline-flex h-7 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 ${
         checked ? 'bg-success' : 'bg-fill-strong'
       }`}
     >

@@ -358,12 +358,11 @@ function Group({ title, footer, children }: { title?: string; footer?: ReactNode
   );
 }
 
-function Row({ title, description, htmlFor, titleId, children }: { title: string; description?: ReactNode; htmlFor?: string; titleId?: string; children?: ReactNode }) {
-  const Title = htmlFor ? 'label' : 'p';
+function Row({ title, description, titleId, children }: { title: string; description?: ReactNode; titleId?: string; children?: ReactNode }) {
   return (
     <div className="grouped-row flex-wrap justify-between gap-x-4 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-56">
-        <Title id={titleId} htmlFor={htmlFor} className="t-body block text-text-primary">{title}</Title>
+        <p id={titleId} className="t-body block text-text-primary">{title}</p>
         {description && <p className="t-caption mt-0.5">{description}</p>}
       </div>
       {children}

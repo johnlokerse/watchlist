@@ -63,7 +63,6 @@ export function LibraryActions({ item, contentType, addOrder, onAdd, onStatusCha
       />
       <Menu
         label="More actions"
-        align="start"
         items={[{ id: 'remove', label: 'Remove from Library', destructive: true, onSelect: onRemove }]}
         trigger={(props) => (
           <button type="button" {...props} aria-label="More actions" className={buttonClasses('secondary', 'lg', 'w-11 !px-0')}>
@@ -114,7 +113,6 @@ export function LibraryPanel({ item, notes, onNotesChange, onSaveNotes, onRate, 
                 await onRate(rating);
                 flashRating();
               }}
-              size="sm"
             />
             <span className="t-callout num w-7 text-right font-semibold text-text-secondary">
               {item.userRating ? item.userRating / 2 : '–'}
