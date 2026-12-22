@@ -1,4 +1,4 @@
-export function isIOS(): boolean {
+function isIOS(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator;
   const ua = nav.userAgent || '';
@@ -6,7 +6,7 @@ export function isIOS(): boolean {
   return nav.platform === 'MacIntel' && (nav as Navigator & { maxTouchPoints?: number }).maxTouchPoints! > 1;
 }
 
-export function isStandalonePWA(): boolean {
+function isStandalonePWA(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
   if (nav.standalone === true) return true;

@@ -4,7 +4,7 @@ import { queries } from './db.js';
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_PROXY_PREFIX = '/api/tmdb';
 
-export interface TmdbApiResponse extends Record<string, unknown> {
+interface TmdbApiResponse extends Record<string, unknown> {
   results?: Record<string, unknown>[];
   credits?: {
     cast?: Array<{ name: string; character: string }>;
@@ -32,7 +32,7 @@ export function isTmdbTokenMissingError(err: unknown): err is TmdbTokenMissingEr
   return err instanceof TmdbTokenMissingError;
 }
 
-export function getTmdbApiToken(): string {
+function getTmdbApiToken(): string {
   const settings = queries.getSettings();
   const rawToken = settings.tmdbApiToken;
   const token = typeof rawToken === 'string' ? rawToken.trim() : '';
@@ -50,7 +50,7 @@ export function hasTmdbApiToken(): boolean {
   return typeof rawToken === 'string' && rawToken.trim().length > 0;
 }
 
-export function createTmdbUrl(path: string, params: Record<string, string> = {}): URL {
+function createTmdbUrl(path: string, params: Record<string, string> = {}): URL {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = new URL(`${TMDB_BASE_URL}${normalizedPath}`);
   Object.entries(params).forEach(([key, value]) => url.searchParams.set(key, value));

@@ -10,7 +10,7 @@ export interface ToastOptions {
   duration?: number;
 }
 
-export interface ToastApi {
+interface ToastApi {
   show: (options: ToastOptions) => void;
   dismiss: () => void;
 }

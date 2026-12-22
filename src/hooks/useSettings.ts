@@ -9,7 +9,7 @@ import {
 
 export type CoverSize = 'xs' | 'small' | 'medium' | 'large';
 
-export interface AppSettings {
+interface AppSettings {
   country: string;
   showSpoilers: boolean;
   episodeRecapEnabled: boolean;
