@@ -3,14 +3,14 @@ import type { InsightsData } from '../db/models';
 export type Granularity = 'day' | 'week' | 'month';
 export type InsightRange = '30d' | '90d' | '1y' | 'all';
 
-export interface BucketMovie {
+interface BucketMovie {
   tmdbId: number;
   title: string;
   posterPath: string | null;
   isRewatch: boolean;
 }
 
-export interface BucketSeries {
+interface BucketSeries {
   tmdbId: number;
   title: string;
   posterPath: string | null;
@@ -30,7 +30,7 @@ export interface Bucket {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Local-time start of the bucket that contains `date`. Weeks start on Monday. */
-export function bucketStart(date: Date, granularity: Granularity): Date {
+function bucketStart(date: Date, granularity: Granularity): Date {
   if (granularity === 'month') return new Date(date.getFullYear(), date.getMonth(), 1);
   const day = new Date(date.getFullYear(), date.getMonth(), date.getDate());
   if (granularity === 'week') day.setDate(day.getDate() - ((day.getDay() + 6) % 7));

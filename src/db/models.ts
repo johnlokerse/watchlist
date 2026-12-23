@@ -59,7 +59,7 @@ export interface WatchedEpisode {
 }
 
 /** A movie or series watch-log entry, as returned by /api/insights. */
-export interface InsightLogEvent {
+interface InsightLogEvent {
   id: number;
   tmdbId: number;
   contentType: ContentType;
@@ -70,7 +70,7 @@ export interface InsightLogEvent {
 }
 
 /** A dated watched episode, as returned by /api/insights. */
-export interface InsightEpisodeEvent {
+interface InsightEpisodeEvent {
   id: number;
   tmdbId: number;
   season: number;

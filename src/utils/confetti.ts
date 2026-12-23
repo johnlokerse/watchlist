@@ -21,7 +21,7 @@ interface Piece {
   circle: boolean;
 }
 
-export interface ConfettiEngine {
+interface ConfettiEngine {
   burst: (count?: number) => void;
   dispose: () => void;
 }
@@ -54,7 +54,7 @@ function readVar(name: string): string {
 }
 
 /** Accent-derived palette: accent, hover, and light/dark tints of both. */
-export function confettiPalette(): string[] {
+function confettiPalette(): string[] {
   const fallback: Rgb = [15, 159, 154];
   const accent = hexToRgb(readVar('--color-accent')) ?? fallback;
   const hover = hexToRgb(readVar('--color-accent-hover')) ?? accent;

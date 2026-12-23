@@ -226,7 +226,7 @@ const stmts = {
   `),
 };
 
-export interface WatchedItemRow {
+interface WatchedItemRow {
   id: number;
   tmdbId: number;
   contentType: string;
@@ -242,7 +242,7 @@ export interface WatchedItemRow {
   updatedAt: string;
 }
 
-export interface WatchLogRow {
+interface WatchLogRow {
   id: number;
   tmdbId: number;
   contentType: string;
@@ -252,7 +252,7 @@ export interface WatchLogRow {
 
 export type NewSeasonState = 'announced' | 'airing';
 
-export interface SeriesProgressRow {
+interface SeriesProgressRow {
   id: number;
   watchedItemId: number;
   tmdbId: number;
