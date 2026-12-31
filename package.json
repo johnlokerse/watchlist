@@ -1,7 +1,7 @@
 {
   "name": "movie-db-copilot-sdk",
   "private": true,
-  "version": "2.1.1",
+  "version": "2.2.0",
   "type": "module",
   "scripts": {
     "dev": "concurrently -n vite,server -c cyan,magenta \"vite\" \"tsx watch --env-file .env server/index.ts\"",
@@ -14,6 +14,7 @@
     "check": "npm run lint && npm run check:dead-code && npm run check:duplication && npm run build",
     "preview": "vite preview",
     "test": "playwright test",
+    "test:unit": "tsx --env-file .env.test --test server/*.test.ts",
     "test:ui": "playwright test --ui",
     "test:headed": "playwright test --headed"
   },

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useQuery, useInfiniteQuery, useQueries } from '@tanstack/react-query';
+import { queryOptions, useQuery, useInfiniteQuery, useQueries } from '@tanstack/react-query';
 import { TMDB_BASE_URL, STALE_TIME_LIST, STALE_TIME_DETAIL } from '../utils/constants';
 import { toLocalISODate } from '../utils/date';
 import type {
@@ -22,7 +22,7 @@ export function useMovieDetail(id: number | undefined) {
     queryKey: ['movie', id],
     queryFn: () =>
       tmdbFetch<TMDBMovieDetail>(`/movie/${id}`, {
-        append_to_response: 'credits,watch/providers,videos,release_dates,images',
+        append_to_response: 'credits,watch/providers,videos,release_dates',
       }),
     enabled: !!id,
     staleTime: STALE_TIME_DETAIL,
@@ -46,8 +46,9 @@ export function useSearchMovies(query: string) {
 
 // --- Series ---
 
-export function useSeriesDetail(id: number | undefined) {
-  return useQuery({
+/** One definition per key: the detail page and the batch must cache the same payload. */
+function seriesDetailOptions(id: number | undefined) {
+  return queryOptions({
     queryKey: ['series', id],
     queryFn: () =>
       tmdbFetch<TMDBSeriesDetail>(`/tv/${id}`, {
@@ -56,6 +57,10 @@ export function useSeriesDetail(id: number | undefined) {
     enabled: !!id,
     staleTime: STALE_TIME_DETAIL,
   });
+}
+
+export function useSeriesDetail(id: number | undefined) {
+  return useQuery(seriesDetailOptions(id));
 }
 
 export function useSearchSeries(query: string) {
@@ -151,14 +156,7 @@ export function useSeasonDetail(seriesId: number | undefined, season: number) {
 }
 
 export function useSeriesDetailBatch(ids: number[]) {
-  return useQueries({
-    queries: ids.map((id) => ({
-      queryKey: ['series', id],
-      queryFn: () => tmdbFetch<TMDBSeriesDetail>(`/tv/${id}`),
-      enabled: id > 0,
-      staleTime: STALE_TIME_DETAIL,
-    })),
-  });
+  return useQueries({ queries: ids.map(seriesDetailOptions) });
 }
 
 // --- Recommendations ---

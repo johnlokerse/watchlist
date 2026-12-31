@@ -10,12 +10,14 @@ import SeriesDetailPage from './pages/SeriesDetailPage';
 import { TodayProvider } from './hooks/useToday';
 import ToastProvider from './components/ui/ToastProvider';
 import ConfettiProvider from './components/ui/ConfettiProvider';
+import { STALE_TIME_DETAIL } from './utils/constants';
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      gcTime: STALE_TIME_DETAIL,
     },
   },
 });

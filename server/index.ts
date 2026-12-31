@@ -12,12 +12,16 @@ import { createMcpRouter } from './mcp-server.js';
 import { handleWatchLinks } from './watch-links.js';
 import { getAppVersion } from './app-info.js';
 import { handleTmdbProxy, hasTmdbApiToken, tmdbFetchJson } from './tmdb.js';
+import type { TmdbApiResponse } from './tmdb.js';
+import { startTmdbCacheCleanup } from './tmdb-cache.js';
+import { saveSettings } from './settings.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+startTmdbCacheCleanup();
 
 // ── MCP (Model Context Protocol) server ───────────────────────────
 app.use(createMcpRouter());
@@ -91,12 +95,11 @@ app.post('/api/tmdb-watch-providers', async (req, res) => {
       const batch = items.slice(i, i + BATCH_SIZE);
       const results = await Promise.allSettled(
         batch.map(async ({ tmdbId, contentType }) => {
-          const path = contentType === 'movie' ? `/movie/${tmdbId}/watch/providers` : `/tv/${tmdbId}/watch/providers`;
-          const data = await tmdbFetchJson<{
-            results?: Record<string, { flatrate?: { provider_id: number }[] }>;
-          }>(path);
+          const path = contentType === 'movie' ? `/movie/${tmdbId}` : `/tv/${tmdbId}`;
+          const data = await tmdbFetchJson<TmdbApiResponse>(path);
           const key = `${contentType}-${tmdbId}`;
-          const ids = data.results?.[regionCode]?.flatrate?.map((p) => p.provider_id) ?? [];
+          const ids = data['watch/providers']?.results?.[regionCode]?.flatrate
+            ?.map((p) => p.provider_id) ?? [];
           return { key, ids };
         }),
       );
@@ -251,7 +254,7 @@ app.get('/api/settings', (_req, res) => {
 
 // PUT /api/settings — save all settings
 app.put('/api/settings', (req, res) => {
-  queries.saveSettings(req.body);
+  saveSettings(req.body);
   res.json({ ok: true });
 });
 

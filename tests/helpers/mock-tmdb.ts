@@ -20,9 +20,33 @@ const movieDetail302946 = loadFixture('movie-detail-302946.json');
 const seriesDetail1396 = loadFixture('series-detail-1396.json');
 const season1396S1 = loadFixture('season-1396-1.json');
 
+const APPENDED_DETAIL_FIELDS = [
+  'credits',
+  'external_ids',
+  'videos',
+  'watch/providers',
+  'release_dates',
+  'images',
+];
+
+function responseForRequest(json: unknown, requestUrl: string): unknown {
+  const url = new URL(requestUrl);
+  const isBareSeriesDetail = /^\/api\/tmdb\/tv\/[^/]+$/.test(url.pathname)
+    && !url.searchParams.has('append_to_response');
+  if (!isBareSeriesDetail || !json || typeof json !== 'object' || Array.isArray(json)) {
+    return json;
+  }
+
+  const response = { ...json } as Record<string, unknown>;
+  for (const field of APPENDED_DETAIL_FIELDS) delete response[field];
+  return response;
+}
+
 async function routeTMDB(page: Page, pathGlob: string, json: unknown): Promise<void> {
   // The frontend only ever calls the server proxy (/api/tmdb), never api.themoviedb.org directly.
-  await page.route(`**/api/tmdb/${pathGlob}`, (route) => route.fulfill({ json }));
+  await page.route(`**/api/tmdb/${pathGlob}`, (route) =>
+    route.fulfill({ json: responseForRequest(json, route.request().url()) }),
+  );
 }
 
 /**
