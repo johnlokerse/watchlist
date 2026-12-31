@@ -69,7 +69,6 @@ export default function MovieDetailPage() {
       userRating: null,
       notes: '',
       genreIds: movie.genres.map((g) => g.id),
-      watchedAt: null,
     });
     toast.show({ message: `Added to your library`, tone: 'success', duration: 2500 });
   };

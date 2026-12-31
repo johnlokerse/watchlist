@@ -102,7 +102,6 @@ export default function SeriesDetailPage() {
       userRating: null,
       notes: '',
       genreIds: series.genres.map((g) => g.id),
-      watchedAt: null,
     });
     if (itemId) {
       await updateSeriesProgress({

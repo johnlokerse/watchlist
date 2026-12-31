@@ -99,7 +99,7 @@ const STATUS_LABELS: Record<WatchedStatus, string> = {
 type SortOption = 'added-desc' | 'added-asc' | 'rating-desc' | 'tmdb-rating-desc' | 'release-desc' | 'title-asc';
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: 'added-desc', label: 'Date added (newest)' },
+  { value: 'added-desc', label: 'Recently watched / added' },
   { value: 'added-asc', label: 'Date added (oldest)' },
   { value: 'rating-desc', label: 'Your rating (high to low)' },
   { value: 'tmdb-rating-desc', label: 'TMDB rating (high to low)' },
@@ -150,6 +150,26 @@ function sortItems(items: WatchedItem[], sort: SortOption, tmdbRatings?: Map<str
       break;
   }
   return sorted;
+}
+
+/**
+ * Per-section sorting. Under the default sort the Watched section follows
+ * watch date (newest first); items without a watch date sink to the bottom,
+ * ordered by date added. All other sections keep date-added ordering, and the
+ * remaining sort options apply uniformly to every section.
+ */
+function sortSection(items: WatchedItem[], status: WatchedStatus, sort: SortOption, tmdbRatings?: Map<string, number>): WatchedItem[] {
+  if (sort === 'added-desc' && status === 'watched') {
+    return [...items].sort((a, b) => {
+      const aTime = a.watchedAt ? new Date(a.watchedAt).getTime() : null;
+      const bTime = b.watchedAt ? new Date(b.watchedAt).getTime() : null;
+      if (aTime != null && bTime != null) return bTime - aTime;
+      if (aTime != null) return -1;
+      if (bTime != null) return 1;
+      return new Date(b.addedAt).getTime() - new Date(a.addedAt).getTime();
+    });
+  }
+  return sortItems(items, sort, tmdbRatings);
 }
 
 function FilterToggleButton({
@@ -495,12 +515,21 @@ export default function LibraryPage({ contentType }: LibraryPageProps) {
       });
     }
 
-    return sortItems(result, sort, tmdbRatings);
-  }, [items, debouncedSearch, statusFilters, genreFilters, streamingFilters, providerMap, search, contentType, sort, tmdbRatings]);
+    return result;
+  }, [items, debouncedSearch, statusFilters, genreFilters, streamingFilters, providerMap, search, contentType]);
 
-  const planToWatchItems = useMemo(() => filteredItems.filter((i) => i.status === 'plan_to_watch'), [filteredItems]);
-  const watchedItems = useMemo(() => filteredItems.filter((i) => i.status === 'watched'), [filteredItems]);
-  const watchingItems = useMemo(() => filteredItems.filter((i) => i.status === 'watching'), [filteredItems]);
+  const planToWatchItems = useMemo(
+    () => sortSection(filteredItems.filter((i) => i.status === 'plan_to_watch'), 'plan_to_watch', sort, tmdbRatings),
+    [filteredItems, sort, tmdbRatings],
+  );
+  const watchedItems = useMemo(
+    () => sortSection(filteredItems.filter((i) => i.status === 'watched'), 'watched', sort, tmdbRatings),
+    [filteredItems, sort, tmdbRatings],
+  );
+  const watchingItems = useMemo(
+    () => sortSection(filteredItems.filter((i) => i.status === 'watching'), 'watching', sort, tmdbRatings),
+    [filteredItems, sort, tmdbRatings],
+  );
   const librarySections = tab === 'series'
     ? [
         { title: 'Watching', status: 'watching' as const, items: watchingItems },

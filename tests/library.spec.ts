@@ -371,12 +371,80 @@ test.describe('Library sorting', () => {
 
     await expect(page.getByText('High Rated')).toBeVisible();
     await expect(page.getByText('Low Rated')).toBeVisible();
-    // Default sort = newest added → Low Rated (seeded last) first.
+    // Both seeded without a watch date, so the default sort falls back to
+    // date added → Low Rated (seeded last) first.
     expect(await movieCardTitles(page)).toEqual(['Low Rated', 'High Rated']);
 
     await page.getByLabel('Sort library').selectOption('rating-desc');
     // Now High Rated (9) comes before Low Rated (3).
     await expect.poll(() => movieCardTitles(page)).toEqual(['High Rated', 'Low Rated']);
+  });
+
+  test('default sort orders watched movies by watch date, undated at the bottom', async ({ page, request }) => {
+    // Seed order (date added) deliberately differs from watch-date order.
+    await seedMovie(request, {
+      tmdbId: 31,
+      title: 'Watched Long Ago',
+      status: 'watched',
+      watchedAt: '2026-01-05T12:00:00.000Z',
+    });
+    await seedMovie(request, {
+      tmdbId: 32,
+      title: 'Watched Recently',
+      status: 'watched',
+      watchedAt: '2026-01-20T12:00:00.000Z',
+    });
+    await seedMovie(request, { tmdbId: 33, title: 'No Watch Date', status: 'watched' });
+    await setupTMDBMocks(page);
+    await page.goto('/library');
+
+    await expect(page.getByText('Watched Recently')).toBeVisible();
+    await expect.poll(() => movieCardTitles(page)).toEqual([
+      'Watched Recently',
+      'Watched Long Ago',
+      'No Watch Date',
+    ]);
+  });
+});
+
+test.describe('Watch date stamping', () => {
+  test('adding directly as watched stamps a watch date and log entry', async ({ request }) => {
+    await request.post('/api/library', {
+      data: {
+        tmdbId: 41,
+        contentType: 'movie',
+        title: 'Direct Add',
+        releaseDate: '2020-01-01',
+        status: 'watched',
+        userRating: null,
+        notes: '',
+        genreIds: [],
+      },
+    });
+    const item = await (await request.get('/api/library/41/movie')).json() as { watchedAt: string | null };
+    expect(item.watchedAt).not.toBeNull();
+    const log = await (await request.get('/api/library/41/movie/watch-log')).json() as unknown[];
+    expect(log.length).toBe(1);
+  });
+
+  test('an explicit null watch date stays undated (import path)', async ({ request }) => {
+    await request.post('/api/library', {
+      data: {
+        tmdbId: 42,
+        contentType: 'movie',
+        title: 'Imported Undated',
+        releaseDate: '2020-01-01',
+        status: 'watched',
+        watchedAt: null,
+        userRating: null,
+        notes: '',
+        genreIds: [],
+      },
+    });
+    const item = await (await request.get('/api/library/42/movie')).json() as { watchedAt: string | null };
+    expect(item.watchedAt).toBeNull();
+    const log = await (await request.get('/api/library/42/movie/watch-log')).json() as unknown[];
+    expect(log.length).toBe(0);
   });
 });
 

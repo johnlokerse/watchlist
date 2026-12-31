@@ -72,6 +72,17 @@ test.describe('Movie Detail Page', () => {
     await expect(page.getByRole('button', { name: 'More actions' })).toBeVisible();
   });
 
+  test('adding as watched via the detail page records a watch date', async ({ page, request }) => {
+    await setupTMDBMocks(page);
+    await page.goto('/movie/302946');
+    await page.getByRole('button', { name: 'Add to Library' }).click();
+    await page.getByRole('menuitem', { name: 'Watched' }).click();
+    await page.getByRole('button', { name: 'Watch history' }).click();
+    await expect(page.getByLabel('Watched on date')).toBeVisible();
+    const item = await (await request.get('/api/library/302946/movie')).json() as { watchedAt: string | null };
+    expect(item.watchedAt).not.toBeNull();
+  });
+
   test('shows status selector and More actions button for seeded movie', async ({ page, request }) => {
     await seedMovie(request, { status: 'watched' });
     await setupTMDBMocks(page);

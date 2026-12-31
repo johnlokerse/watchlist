@@ -580,6 +580,10 @@ export const queries = {
     if (existing) return existing.id;
     const now = new Date().toISOString();
     const addedAt = item.addedAt ? new Date(item.addedAt) : null;
+    // Auto-stamp watchedAt + append a watch_log entry when an item is added
+    // directly as "watched" without a date, mirroring updateItem's transition
+    // stamp. An explicit null (JSON import, seeds) keeps the item undated.
+    const stampWatched = item.status === 'watched' && item.watchedAt === undefined;
     const result = stmts.insertItem.run({
       tmdbId: item.tmdbId,
       contentType: item.contentType,
@@ -590,10 +594,13 @@ export const queries = {
       userRating: item.userRating ?? null,
       notes: item.notes ?? '',
       genreIds: JSON.stringify(item.genreIds ?? []),
-      watchedAt: item.watchedAt ?? null,
+      watchedAt: stampWatched ? now : (item.watchedAt ?? null),
       addedAt: addedAt && Number.isFinite(addedAt.getTime()) ? addedAt.toISOString() : now,
       updatedAt: now,
     });
+    if (stampWatched) {
+      stmts.insertWatchLog.run({ tmdbId: item.tmdbId, contentType: item.contentType, watchedAt: now, note: '' });
+    }
     return Number(result.lastInsertRowid);
   },
 
