@@ -13,6 +13,7 @@ import { fileURLToPath } from 'url';
 import { queries } from './db.js';
 import type { SeasonCheckInput } from './db.js';
 import { getAppVersion } from './app-info.js';
+import { saveSettings } from './settings.js';
 
 const app = express();
 app.use(cors());
@@ -209,7 +210,7 @@ app.get('/api/settings', (_req, res) => {
 });
 
 app.put('/api/settings', (req, res) => {
-  queries.saveSettings(req.body);
+  saveSettings(req.body);
   res.json({ ok: true });
 });
 

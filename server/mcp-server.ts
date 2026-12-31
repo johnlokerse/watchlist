@@ -148,10 +148,15 @@ function createMcpServer(): McpServer {
       let tmdbData: Record<string, unknown> | null = null;
       try {
         const mediaType = args.contentType === 'movie' ? 'movie' : 'tv';
-        tmdbData = await tmdbFetchJson(
+        const data = await tmdbFetchJson(
           `/${mediaType}/${args.tmdbId}`,
           { append_to_response: 'credits' },
         );
+        // The shared cache record is deliberately richer than this MCP tool's contract.
+        for (const field of ['watch/providers', 'videos', 'release_dates', 'external_ids']) {
+          delete data[field];
+        }
+        tmdbData = data;
       } catch (err) {
         if (isTmdbTokenMissingError(err)) throw err;
         // TMDB fetch failed; return just DB info

@@ -100,6 +100,17 @@ test.describe('Upcoming views', () => {
     await expect(page.getByRole('tab', { name: 'Upcoming' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  test('opens full series details after the Upcoming batch has loaded', async ({ page, request }) => {
+    await seedSeries(request, { status: 'plan_to_watch' });
+    await setupTMDBMocks(page);
+    await page.goto('/series?view=upcoming');
+    await page.getByText('Breaking Bad').first().click();
+    await expect(page).toHaveURL('/series/1396');
+
+    await page.getByRole('tab', { name: 'Cast & Crew' }).click();
+    await expect(page.getByText('Bryan Cranston')).toBeVisible();
+  });
+
   test('ended section shows series with Ended TMDB status', async ({ page, request }) => {
     // Breaking Bad (tmdbId 1396) already has status: "Ended" in the fixture
     await seedSeries(request, { status: 'watching' });

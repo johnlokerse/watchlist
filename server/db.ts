@@ -69,6 +69,12 @@ db.exec(`
     expiresAt TEXT NOT NULL,
     updatedAt TEXT NOT NULL
   );
+
+  CREATE TABLE IF NOT EXISTS tmdb_cache (
+    cacheKey TEXT PRIMARY KEY,
+    payload TEXT NOT NULL,
+    expiresAt INTEGER NOT NULL
+  );
 `);
 
 // Backward-compatible migration: add watchedAt to pre-existing DBs.
@@ -175,6 +181,18 @@ const stmts = {
       expiresAt=excluded.expiresAt,
       updatedAt=excluded.updatedAt
   `),
+
+  // TMDB response cache. expiresAt is epoch milliseconds, unlike watch_link_cache.
+  getTmdbCache: db.prepare(`SELECT cacheKey, payload, expiresAt FROM tmdb_cache WHERE cacheKey = ?`),
+  upsertTmdbCache: db.prepare(`
+    INSERT INTO tmdb_cache (cacheKey, payload, expiresAt)
+    VALUES (@cacheKey, @payload, @expiresAt)
+    ON CONFLICT(cacheKey) DO UPDATE SET
+      payload=excluded.payload,
+      expiresAt=excluded.expiresAt
+  `),
+  purgeTmdbCache: db.prepare(`DELETE FROM tmdb_cache WHERE expiresAt < ?`),
+  clearTmdbCache: db.prepare(`DELETE FROM tmdb_cache`),
 
   countWatchedEpisodes: db.prepare(`SELECT COUNT(*) as count FROM watched_episodes WHERE tmdbId = ?`),
   updateItemStatusByTmdb: db.prepare(`UPDATE watched_items SET status = ?, updatedAt = ? WHERE tmdbId = ? AND contentType = 'series'`),
@@ -879,6 +897,32 @@ export const queries = {
       expiresAt: new Date(now.getTime() + ttlMs).toISOString(),
       updatedAt: now.toISOString(),
     });
+  },
+
+  /** Return the raw TMDB response even when it is expired, for stale fallback. */
+  getTmdbCache(cacheKey: string) {
+    return (stmts.getTmdbCache.get(cacheKey) as {
+      cacheKey: string;
+      payload: string;
+      expiresAt: number;
+    } | undefined) ?? null;
+  },
+
+  saveTmdbCache(cacheKey: string, payload: string, ttlMs: number) {
+    stmts.upsertTmdbCache.run({
+      cacheKey,
+      payload,
+      expiresAt: Date.now() + ttlMs,
+    });
+  },
+
+  /** Delete records that have been expired for longer than the reserve period. */
+  purgeTmdbCache(maxStaleMs: number) {
+    return stmts.purgeTmdbCache.run(Date.now() - maxStaleMs).changes;
+  },
+
+  clearTmdbCache() {
+    stmts.clearTmdbCache.run();
   },
 
   exportAll() {

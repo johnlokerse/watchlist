@@ -10,19 +10,22 @@
 - `npm run check` — full static check: `lint` + `check:dead-code` (knip: unused files/exports/deps) + `check:duplication` (jscpd) + `build`. Runs in CI via `.github/workflows/lint.yml`.
 - When removing a feature, delete its files, exports, and dependencies in the same change — knip fails CI on leftovers.
 - `npm run test` — Playwright E2E (headless). `test:ui` / `test:headed` for interactive.
+- `npm run test:unit` — server unit tests with `node:test`, using the in-memory database from `.env.test`.
 
 ## Environment
 
 - `.env` is used for dev/runtime secrets. `GH_TOKEN` is required for the Copilot SDK chat feature; without it the server hard-exits on startup.
 - Configure the TMDB v4 read token in the app Settings; it is not a build-time env var.
-- `.env.test` sets `TEST_DB_PATH=:memory:` so Playwright uses an in-memory SQLite DB.
+- Set `TMDB_LOG=1` to log only the path of real upstream TMDB calls; URLs and tokens are never logged.
+- `.env.test` sets `TEST_DB_PATH=:memory:` so Playwright and unit tests use an in-memory SQLite DB.
 
 ## Architecture
 
 - `src/` — Vite + React 19 + TypeScript frontend. Entry `src/main.tsx`.
 - `server/` — Express backend. `server/index.ts` is the production app; `server/test-server.ts` is the Copilot-stubbed version used by Playwright.
 - `data/` — SQLite database file (`movie-tracker.db`). Auto-created on first run. Gitignored.
-- Database: `better-sqlite3` with WAL mode enabled. Tables auto-created in `server/db.ts`.
+- Database: `better-sqlite3` with WAL mode enabled. Tables auto-created in `server/db.ts`, including `tmdb_cache` for raw TMDB JSON responses.
+- Every server-side TMDB call goes through `server/tmdb.ts`; `server/tmdb-cache.ts` provides canonical keys, TTLs, request coalescing and stale fallback. The cache is cleared when the TMDB token changes and purged at startup and daily.
 - TypeScript: project references. `tsconfig.app.json` covers `src/`, `tsconfig.node.json` covers `vite.config.ts` + `playwright.config.ts`, `server/tsconfig.json` covers `server/` (all `noEmit`; `tsc -b` type-checks everything).
 
 ## Vite proxy
