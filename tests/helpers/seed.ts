@@ -23,6 +23,8 @@ export interface SeedMovieOptions {
   status?: 'watched' | 'plan_to_watch' | 'dropped';
   userRating?: number | null;
   genreIds?: number[];
+  /** Explicit watch date; defaults to null so seeded items stay undated. */
+  watchedAt?: string | null;
 }
 
 export interface SeedSeriesOptions {
@@ -33,6 +35,8 @@ export interface SeedSeriesOptions {
   status?: 'watching' | 'watched' | 'plan_to_watch' | 'dropped';
   userRating?: number | null;
   genreIds?: number[];
+  /** Explicit watch date; defaults to null so seeded items stay undated. */
+  watchedAt?: string | null;
 }
 
 /** Seed a movie into the test library via the REST API. Returns the DB id. */
@@ -48,6 +52,7 @@ export async function seedMovie(
     status = 'watched',
     userRating = null,
     genreIds = [28, 53, 80],
+    watchedAt = null,
   } = opts;
 
   const res = await request.post('/api/library', {
@@ -61,6 +66,7 @@ export async function seedMovie(
       userRating,
       notes: '',
       genreIds,
+      watchedAt,
     },
   });
   const body = await res.json() as { id: number };
@@ -80,6 +86,7 @@ export async function seedSeries(
     status = 'watching',
     userRating = null,
     genreIds = [18, 80],
+    watchedAt = null,
   } = opts;
 
   const res = await request.post('/api/library', {
@@ -93,6 +100,7 @@ export async function seedSeries(
       userRating,
       notes: '',
       genreIds,
+      watchedAt,
     },
   });
   const body = await res.json() as { id: number };

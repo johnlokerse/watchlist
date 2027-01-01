@@ -403,12 +403,6 @@ textarea {
   box-shadow: none !important;
 }
 
-@media (hover: hover) {
-  :root[data-theme='oled-cinema'] .group\/card:hover {
-    box-shadow: 0 0 0 1px var(--color-accent), 0 0 28px -4px color-mix(in srgb, var(--color-accent) 55%, transparent) !important;
-  }
-}
-
 /* ── Discover hero banner ─────────────────────────────────────────────────── */
 @media (max-width: 767.98px) {
   .discover-spotlight {
