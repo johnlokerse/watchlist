@@ -3,6 +3,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { clearLibrary, addToLibrary, exportLibrary, updateSeriesProgress, bulkImportEpisodes, updateWatchedItem, addWatchLogEntry, useWatchedItems } from '../db/hooks';
 import type { WatchedStatus, ContentType } from '../db/models';
 import { useSettings } from '../hooks/useSettings';
+import { useAiStatus } from '../hooks/useAiStatus';
 import {
   THEMES,
   getTheme,
@@ -390,6 +391,7 @@ function looksLikeTmdbCredential(value: string) {
 
 export default function SettingsPage() {
   const { settings, updateSettings, saveStatus } = useSettings();
+  const aiEnabled = useAiStatus();
   const libraryCount = useWatchedItems()?.length ?? 0;
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [aiOpen, setAiOpen] = useState(settings.openrouterEnabled);
@@ -822,20 +824,22 @@ export default function SettingsPage() {
             ]}
           />
         </Row>
-        <Row title="Show Spoilers" description="Reveal episode descriptions and AI recaps without a tap" titleId={`${switchId}-spoilers`}>
+        <Row title="Show Spoilers" description={aiEnabled ? "Reveal episode descriptions and AI recaps without a tap" : "Reveal episode descriptions without a tap"} titleId={`${switchId}-spoilers`}>
           <Toggle
             labelledBy={`${switchId}-spoilers`}
             checked={settings.showSpoilers}
             onChange={() => updateSettings({ showSpoilers: !settings.showSpoilers })}
           />
         </Row>
-        <Row title="Episode Recap" description="Show an AI Recap button on the last watched episode" titleId={`${switchId}-recap`}>
-          <Toggle
-            labelledBy={`${switchId}-recap`}
-            checked={settings.episodeRecapEnabled}
-            onChange={() => updateSettings({ episodeRecapEnabled: !settings.episodeRecapEnabled })}
-          />
-        </Row>
+        {aiEnabled && (
+          <Row title="Episode Recap" description="Show an AI Recap button on the last watched episode" titleId={`${switchId}-recap`}>
+            <Toggle
+              labelledBy={`${switchId}-recap`}
+              checked={settings.episodeRecapEnabled}
+              onChange={() => updateSettings({ episodeRecapEnabled: !settings.episodeRecapEnabled })}
+            />
+          </Row>
+        )}
         <Row title="Celebrations" description="Confetti falls from the top when you finish a series season" titleId={`${switchId}-celebrations`}>
           <Toggle
             labelledBy={`${switchId}-celebrations`}
@@ -920,99 +924,101 @@ export default function SettingsPage() {
       </Group>
 
       {/* ── AI Assistant (advanced, collapsed by default) ── */}
-      <Group title="Watch Assistant">
-        <button
-          type="button"
-          aria-expanded={aiOpen}
-          onClick={() => setAiOpen((v) => !v)}
-          className="grouped-row w-full justify-between text-left transition-colors active:bg-fill [@media(hover:hover)]:hover:bg-fill"
-        >
-          <span>
-            <span className="t-body block text-text-primary">AI model</span>
-            <span className="t-caption block">{settings.openrouterEnabled ? 'OpenRouter' : 'GitHub Copilot (default)'}</span>
-          </span>
-          <m.svg
-            className="h-4 w-4 text-text-muted"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            initial={false}
-            animate={{ rotate: aiOpen ? 90 : 0 }}
-            transition={spring.default}
+      {aiEnabled && (
+        <Group title="Watch Assistant">
+          <button
+            type="button"
+            aria-expanded={aiOpen}
+            onClick={() => setAiOpen((v) => !v)}
+            className="grouped-row w-full justify-between text-left transition-colors active:bg-fill [@media(hover:hover)]:hover:bg-fill"
           >
-            <path d="m9 18 6-6-6-6" />
-          </m.svg>
-        </button>
-        <AnimatePresence initial={false}>
-          {aiOpen && (
-            <m.div
-              key="ai"
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ height: spring.move, opacity: { duration: 0.18 } }}
-              className="overflow-hidden"
+            <span>
+              <span className="t-body block text-text-primary">AI model</span>
+              <span className="t-caption block">{settings.openrouterEnabled ? 'OpenRouter' : 'GitHub Copilot (default)'}</span>
+            </span>
+            <m.svg
+              className="h-4 w-4 text-text-muted"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              initial={false}
+              animate={{ rotate: aiOpen ? 90 : 0 }}
+              transition={spring.default}
             >
-              <Row title="Use OpenRouter" description="Use your own API key instead of GitHub Copilot models" titleId={`${switchId}-openrouter`}>
-                <Toggle
-                  labelledBy={`${switchId}-openrouter`}
-                  checked={settings.openrouterEnabled}
-                  onChange={() => updateSettings({ openrouterEnabled: !settings.openrouterEnabled })}
-                />
-              </Row>
-              {settings.openrouterEnabled && (
-                <div className="grouped-row flex-col items-stretch gap-2 py-3">
-                  <label className="t-body text-text-primary" htmlFor="openrouter-api-key">API Key</label>
-                  <input
-                    id="openrouter-api-key"
-                    type="password"
-                    autoComplete="off"
-                    value={settings.openrouterApiKey}
-                    onChange={(e) => updateSettings({ openrouterApiKey: e.target.value })}
-                    placeholder="sk-or-..."
-                    className="field"
+              <path d="m9 18 6-6-6-6" />
+            </m.svg>
+          </button>
+          <AnimatePresence initial={false}>
+            {aiOpen && (
+              <m.div
+                key="ai"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ height: spring.move, opacity: { duration: 0.18 } }}
+                className="overflow-hidden"
+              >
+                <Row title="Use OpenRouter" description="Use your own API key instead of GitHub Copilot models" titleId={`${switchId}-openrouter`}>
+                  <Toggle
+                    labelledBy={`${switchId}-openrouter`}
+                    checked={settings.openrouterEnabled}
+                    onChange={() => updateSettings({ openrouterEnabled: !settings.openrouterEnabled })}
                   />
-                  <p className="t-caption">
-                    Get yours at{' '}
-                    <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent">
-                      openrouter.ai/keys
-                    </a>
-                  </p>
-                </div>
-              )}
-              {settings.openrouterEnabled && hasOpenrouterKey && (
-                <div className="grouped-row flex-col items-stretch gap-2 py-3">
-                  <p className="t-body text-text-primary">Model</p>
-                  <p className="t-caption">
-                    {orModelsLoading ? 'Loading models…' : orModelsError ? 'Failed to load models' : `${orModels.length} models available`}
-                  </p>
-                  <ModelPicker
-                    models={orModels}
-                    values={settings.openrouterModels}
-                    onChange={(ids) => {
-                      // Keep openrouterModel in sync — always points to an active pinned model
-                      const activeModel =
-                        ids.length === 0
-                          ? ''
-                          : ids.includes(settings.openrouterModel)
-                            ? settings.openrouterModel
-                            : ids[0];
-                      updateSettings({ openrouterModels: ids, openrouterModel: activeModel });
-                    }}
-                    disabled={orModelsLoading || orModels.length === 0}
-                    loading={orModelsLoading}
-                  />
-                  {orModelsError && <p className="t-caption text-danger" role="alert">{orModelsError}</p>}
-                </div>
-              )}
-            </m.div>
-          )}
-        </AnimatePresence>
-      </Group>
+                </Row>
+                {settings.openrouterEnabled && (
+                  <div className="grouped-row flex-col items-stretch gap-2 py-3">
+                    <label className="t-body text-text-primary" htmlFor="openrouter-api-key">API Key</label>
+                    <input
+                      id="openrouter-api-key"
+                      type="password"
+                      autoComplete="off"
+                      value={settings.openrouterApiKey}
+                      onChange={(e) => updateSettings({ openrouterApiKey: e.target.value })}
+                      placeholder="sk-or-..."
+                      className="field"
+                    />
+                    <p className="t-caption">
+                      Get yours at{' '}
+                      <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer" className="font-semibold text-accent">
+                        openrouter.ai/keys
+                      </a>
+                    </p>
+                  </div>
+                )}
+                {settings.openrouterEnabled && hasOpenrouterKey && (
+                  <div className="grouped-row flex-col items-stretch gap-2 py-3">
+                    <p className="t-body text-text-primary">Model</p>
+                    <p className="t-caption">
+                      {orModelsLoading ? 'Loading models…' : orModelsError ? 'Failed to load models' : `${orModels.length} models available`}
+                    </p>
+                    <ModelPicker
+                      models={orModels}
+                      values={settings.openrouterModels}
+                      onChange={(ids) => {
+                        // Keep openrouterModel in sync — always points to an active pinned model
+                        const activeModel =
+                          ids.length === 0
+                            ? ''
+                            : ids.includes(settings.openrouterModel)
+                              ? settings.openrouterModel
+                              : ids[0];
+                        updateSettings({ openrouterModels: ids, openrouterModel: activeModel });
+                      }}
+                      disabled={orModelsLoading || orModels.length === 0}
+                      loading={orModelsLoading}
+                    />
+                    {orModelsError && <p className="t-caption text-danger" role="alert">{orModelsError}</p>}
+                  </div>
+                )}
+              </m.div>
+            )}
+          </AnimatePresence>
+        </Group>
+      )}
 
       {/* ── Destructive action, separated at the bottom and confirmed inline ── */}
       <Group footer={<>Permanently removes all items, ratings, and episode progress.<StatusLine status={clearStatus} /></>}>

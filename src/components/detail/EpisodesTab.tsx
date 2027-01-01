@@ -4,6 +4,7 @@ import { useSeasonDetail } from '../../api/tmdb';
 import { useWatchedEpisodes, toggleEpisodeWatched, markSeasonWatched } from '../../db/hooks';
 import { formatDate, toLocalISODate } from '../../utils/date';
 import { useSettings } from '../../hooks/useSettings';
+import { useAiStatus } from '../../hooks/useAiStatus';
 import { useToast } from '../../hooks/useToast';
 import { useConfetti } from '../../hooks/useConfetti';
 import { appleSpring } from '../../design/motion';
@@ -56,6 +57,7 @@ function EpisodeCheck({ checked }: { checked: boolean }) {
 
 export default function EpisodesTab({ tmdbId, totalSeasons, initialSeason = 1, seriesTitle, imdbId, onEpisodeWatched }: Props) {
   const { settings } = useSettings();
+  const aiEnabled = useAiStatus();
   const toast = useToast();
   const confetti = useConfetti();
   const recapTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -351,7 +353,7 @@ export default function EpisodesTab({ tmdbId, totalSeasons, initialSeason = 1, s
                     )}
                   </div>
 
-                  {isLastWatched && imdbId && settings.episodeRecapEnabled && (
+                  {isLastWatched && imdbId && settings.episodeRecapEnabled && aiEnabled && (
                     <button
                       type="button"
                       data-recap
