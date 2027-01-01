@@ -77,6 +77,11 @@ app.get('/api/version', (_req, res) => {
   res.json({ version: getAppVersion() });
 });
 
+// AI features are always "enabled" in the test server (chat endpoints are stubbed).
+app.get('/api/ai/status', (_req, res) => {
+  res.json({ enabled: true });
+});
+
 app.get('/api/tmdb{/*tmdbPath}', (req: Request<TmdbProxyParams>, res) => {
   const fixture = getTmdbFixtureResponse(normalizeTmdbPath(req.params.tmdbPath));
   res.status(fixture.status).json(fixture.body);
