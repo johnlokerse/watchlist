@@ -3,6 +3,7 @@ import type { MouseEvent } from 'react';
 import { m } from 'motion/react';
 import { spring } from '../../design/motion';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { useAiStatus } from '../../hooks/useAiStatus';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import CopilotChat from '../chat/CopilotChat';
 
@@ -134,6 +135,7 @@ export default function AppShell() {
   const { pathname } = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const lastTabTap = useRef<{ to: string; time: number } | null>(null);
+  const aiEnabled = useAiStatus();
   const [collapsed, setCollapsed] = useState(
     () => safeLocalStorage('get', SIDEBAR_COLLAPSED_KEY) === 'true',
   );
@@ -271,7 +273,7 @@ export default function AppShell() {
         </div>
       </nav>
 
-      <CopilotChat />
+      {aiEnabled && <CopilotChat />}
     </div>
   );
 }
